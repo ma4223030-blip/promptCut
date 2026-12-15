@@ -387,7 +387,7 @@ private fun StylePanel(vm: EditorViewModel, pickSong: () -> Unit, onCreate: () -
                     }
                     FilterChip(
                         selected = vm.arSignageMode,
-                        onClick = { vm.setArSignageMode(!vm.arSignageMode) },
+                        onClick = { vm.enableArSignageMode(!vm.arSignageMode) },
                         label = { Text(if (vm.arSignageMode) "ON" else "Use mode") },
                     )
                 }
