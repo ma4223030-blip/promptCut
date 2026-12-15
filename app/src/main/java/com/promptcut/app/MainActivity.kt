@@ -376,6 +376,28 @@ fun EditorScreen(vm: EditorViewModel) {
 @Composable
 private fun StylePanel(vm: EditorViewModel, pickSong: () -> Unit, onCreate: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Card(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("AR SIGNAGE Commercial Ad", fontWeight = FontWeight.SemiBold)
+                        Text("Authentic project footage · natural colours · premium Reel edit",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    FilterChip(
+                        selected = vm.arSignageMode,
+                        onClick = { vm.enableArSignageMode(!vm.arSignageMode) },
+                        label = { Text(if (vm.arSignageMode) "ON" else "Use mode") },
+                    )
+                }
+                if (vm.arSignageMode) {
+                    Text("The editor will prioritise real project shots and avoid invented visuals or unverified claims.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary)
+                }
+            }
+        }
         val s = vm.suggestions
         when {
             vm.analyzing && s == null -> Card(Modifier.fillMaxWidth()) {

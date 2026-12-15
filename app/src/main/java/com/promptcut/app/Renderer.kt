@@ -242,6 +242,10 @@ object Renderer {
             }
             if (ok) parts += part else skipped++
         }
+        // Never report a successful partial video: a failed selected shot must fail the export.
+        if (skipped > 0) {
+            throw RenderException("Couldn't render all selected shots ($skipped of $n failed). No incomplete video was delivered. Try shorter clips or a simpler edit.")
+        }
         if (parts.isEmpty()) throw RenderException("Couldn't render any of the shots on this phone. Try fewer or shorter clips.")
 
         onStatus("Joining ${parts.size} shots…")
