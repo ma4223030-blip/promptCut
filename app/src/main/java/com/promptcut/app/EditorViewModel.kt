@@ -44,7 +44,7 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     var arSignageMode by mutableStateOf(false)
         private set
 
-    fun setArSignageMode(enabled: Boolean) {
+    fun enableArSignageMode(enabled: Boolean) {
         arSignageMode = enabled
         if (enabled) {
             aspect = Aspect.PORTRAIT
