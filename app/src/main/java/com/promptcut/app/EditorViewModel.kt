@@ -40,6 +40,27 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
     private val ctx get() = getApplication<Application>()
     val settings = Settings(app)
 
+    // One-tap commercial editing brief for authentic AR SIGNAGE project footage.
+    var arSignageMode by mutableStateOf(false)
+        private set
+
+    fun setArSignageMode(enabled: Boolean) {
+        arSignageMode = enabled
+        if (enabled) {
+            aspect = Aspect.PORTRAIT
+            mood = Mood.CINEMATIC
+            color = ColorLook.NATURAL
+            transition = Transition.CUT
+            speedMode = SpeedMode.NATURAL
+            soundMode = SoundMode.VOICES
+            useAllClips = false
+            orderMode = OrderMode.AI
+            musicSource = MusicSource.LIBRARY
+            off -= listOf(Opt.MOOD, Opt.FORMAT, Opt.LOOK, Opt.TRANSITION, Opt.SPEED, Opt.SOUND, Opt.USE_ALL, Opt.ORDER)
+        }
+        selectedPreset = null
+    }
+
     // Footage
     val clips = mutableStateListOf<Clip>()
     val insights = mutableStateMapOf<Int, ClipInsight>()
@@ -497,7 +518,8 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
                 TimeCuts.targetLength(userText)?.let { askedLengthSec = it; chat += ChatMessage(false, "⏱ Length: ${round1(it)} s.") }
                 val target = askedLengthSec ?: lengthSec.takeIf { it > 0 && isOn(Opt.LENGTH) }?.toDouble()
                 val order = if (isOn(Opt.ORDER)) orderMode else OrderMode.AI
-                val request = request + cutsNote() +
+                val profileRequest = if (arSignageMode) request + "\n\n" + ArSignageProfile.instructions else request
+                val request = profileRequest + cutsNote() +
                     (askedLengthSec?.let { " The final video must be $it s long: use enough footage (longer shots or more moments)." } ?: "")
                 var metas = clips.map { it.meta }
                 var frames = framesFor(provider)
@@ -540,6 +562,12 @@ class EditorViewModel(app: Application) : AndroidViewModel(app) {
                     mood = if (isOn(Opt.MOOD)) mood else newPlan.mood,
                     color = if (isOn(Opt.LOOK)) color else newPlan.color,
                     transition = if (isOn(Opt.TRANSITION)) transition else newPlan.transition,
+                    title = if (arSignageMode) ArSignageProfile.OPENING_TITLE else newPlan.title,
+                )
+                if (arSignageMode) newPlan = newPlan.copy(
+                    aspect = Aspect.PORTRAIT,
+                    color = ColorLook.NATURAL,
+                    transition = Transition.CUT,
                 )
                 intents.mood?.let { newPlan = newPlan.copy(mood = it) }
                 newPlan = newPlan.copy(
